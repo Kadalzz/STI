@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POS tiruan (sandbox GB)</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header>
+  <h1>POS tiruan</h1>
+  <p class="catatan">Sandbox GB. Bukan POS asli; seluruh angka dan nama adalah contoh.</p>
+  <div id="status" class="kartu"></div>
+</header>
+<main>
+  <section class="kartu">
+    <h2>Gangguan dan jam</h2>
+    <form id="f-gangguan" class="baris">
+      <label>Penerima menjawab
+        <select name="jenis">
+          <option value="normal">normal</option>
+          <option value="status">status HTTP</option>
+          <option value="lambat">lambat</option>
+          <option value="timeout">tidak menjawab</option>
+          <option value="putus">soket diputus</option>
+        </select>
+      </label>
+      <label>Status <input name="status" type="number" value="503" min="400" max="599"></label>
+      <label>Tunda (ms) <input name="ms" type="number" value="2000" min="0"></label>
+      <label>Berlaku untuk N permintaan <input name="sisa" type="number" placeholder="tanpa batas" min="1"></label>
+      <button type="submit">Terapkan</button>
+    </form>
+    <div class="baris">
+      <button id="b-jaringan" type="button">Putus jaringan POS</button>
+      <button data-jam="3600000" type="button">Majukan jam 1 jam</button>
+      <button data-jam="7200000" type="button">Majukan jam 2 jam</button>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2>Buat permintaan dari outlet</h2>
+    <form id="f-permintaan">
+      <label>Outlet
+        <select name="outlet_id"><option>OUT-P</option><option>OUT-2</option><option>OUT-3</option></select>
+      </label>
+      <div id="butir"></div>
+      <div class="baris">
+        <button id="b-butir" type="button">Tambah butir</button>
+        <label class="kecil"><input name="kirim" type="checkbox" checked> kirim ke GB sekarang</label>
+        <button type="submit">Buat permintaan</button>
+      </div>
+    </form>
+    <p id="pesan" class="pesan" role="status"></p>
+  </section>
+
+  <section class="kartu">
+    <h2>Kiriman dari GB</h2>
+    <div id="kiriman"></div>
+  </section>
+
+  <section class="kartu">
+    <h2>Kotak keluar POS</h2>
+    <div class="baris">
+      <label>Mode kirim
+        <select id="mode-kirim">
+          <option value="normal">normal (sekali, berurutan)</option>
+          <option value="tiga">3 salinan, urutan berurutan</option>
+          <option value="acak">3 salinan, urutan acak</option>
+          <option value="putus">putus-sambung (tiap ke-3 gagal)</option>
+        </select>
+      </label>
+      <button id="b-kirim" type="button">Kirim yang antre</button>
+      <button id="b-ulang" type="button">Kirim ulang semua</button>
+    </div>
+    <div id="keluar"></div>
+  </section>
+
+  <section class="kartu">
+    <h2>Pulih</h2>
+    <div class="baris">
+      <label>Dokumen hilang per jenis <input id="n-hilang" type="number" value="2" min="0"></label>
+      <button id="b-pulih-pengirim" type="button">POS pulih (epoch naik, nomor awal baru)</button>
+      <button id="b-pulih-penerima" type="button">POS kehilangan dokumen GB (epoch penerima naik)</button>
+      <button id="b-reset" type="button">Kosongkan POS tiruan</button>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2>Dokumen GB yang diterima</h2>
+    <div id="diterima"></div>
+  </section>
+</main>
+<script src="/panel.js" type="module"></script>
+</body>
+</html>

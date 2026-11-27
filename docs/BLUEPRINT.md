@@ -4,7 +4,11 @@ Nov 8, 2026 · @Richard
 
 Dokumen acuan sebelum coding: alur, ERD, aturan bisnis, role, dan roadmap untuk POS F&B terintegrasi stok outlet (WR) dan gudang utama, pengganti Runchise.
 
+> **Catatan penyelarasan (2026-11-22).** Rancangan yang berlaku adalah `docs/RANCANGAN-V2.md`; keputusan tercatat di `docs/DECISIONS.md`. Bagian blueprint yang berubah diberi penanda "Diselaraskan dengan V2" di bawah judulnya: Lingkup & asumsi, Arsitektur sistem, Segitiga integrasi, Integrasi antar-produk, Flow gudang, Aturan bisnis & rumus, Role & hak akses, Offline & sinkronisasi, Stack teknis, Roadmap fase, Keputusan klien, Keputusan terbuka. Bagian lain tidak berubah. Perubahan utama: tiga produk (POS+WR, Gudang Besar, Akuntansi) tanpa Backoffice pusat; Akuntansi hanya membaca; Gudang Utama diganti nama Gudang Besar dan hanya breakdown; resep batch dibuat di outlet.
+
 ## Lingkup & asumsi
+
+> **Diselaraskan dengan V2:** tiga produk; "database sendiri per produk" diganti klaster-1 (`pos`, `gb`) dan klaster-2 (`akt`) dengan replika baca (V2 bagian 1-2); POS tanpa Warehouse memakai salinan lokal tidak berlaku (V2 bagian 3).
 
 Sistem terdiri dari tiga produk yang berdiri sendiri dan saling terintegrasi: POS (kasir, shift, QR meja, dan WR/stok outlet di dalamnya, bisa offline), Warehouse (Gudang Utama), dan Akuntansi. Tiap produk punya database sendiri dan bertukar peristiwa lewat jalur integrasi.
 
@@ -103,6 +107,8 @@ Pengguna harian (kasir, staf outlet, staf gudang, supervisor) adalah SDM dengan 
 
 ## Arsitektur sistem
 
+> **Diselaraskan dengan V2:** Backoffice pusat dibubarkan, data induk dibagi POS dan Gudang Besar (V2 bagian 3); Akuntansi hanya membaca, permintaan koreksi dan kunci periode ke POS/Gudang dihapus (V2 bagian 1, 4, 5.3); jalur peristiwa antar-modul diganti dokumen + HTTP intake antara POS dan Gudang Besar (V2 bagian 4).
+
 ```mermaid
 flowchart TB
   BO["Backoffice pusat<br/>data induk: bahan, satuan, vendor, outlet, menu, resep, harga standar, kategori biaya"]
@@ -125,6 +131,8 @@ Aplikasi dibangun modular: modul POS (dengan WR), Warehouse, Akuntansi, dan Back
 
 ## Segitiga integrasi
 
+> **Diselaraskan dengan V2:** titik keempat (Backoffice) dan panah permintaan koreksi tidak berlaku; Akuntansi membaca replika baca-saja dari klaster POS+Gudang (V2 bagian 2, 4.3).
+
 ```mermaid
 flowchart TB
   BO["BACKOFFICE PUSAT<br/>data induk"]
@@ -144,6 +152,8 @@ POS dan Warehouse tidak membaca atau menerima data keuangan dari Akuntansi. Peng
 POS + WR dan Warehouse bertukar data dua arah (alur permintaan, ACC, kirim, terima, retur). Keduanya mengirim data transaksi ke Akuntansi satu arah, dan dari data itu Akuntansi membuat laporan keuangannya sendiri. Backoffice pusat adalah titik keempat: ia hanya mengirim data induk (bahan, satuan, vendor, outlet, menu, resep, harga standar, kategori biaya) ke tiga modul lain, dan menerima usulan data baru dari POS dan Warehouse. Dari Akuntansi hanya ada permintaan koreksi tanpa data keuangan.
 
 ## Integrasi antar-produk
+
+> **Diselaraskan dengan V2:** hanya POS↔Gudang Besar yang bertukar dokumen (V2 bagian 4.2). Peristiwa ke Akuntansi, `master.published` dari Backoffice, `correction.requested`, dan `control.daily_total` diganti kontrak terbitan baca-saja, data induk berversi, `ringkasan_harian`, dan tanda batas (V2 bagian 3, 4.3-4.5).
 
 Satu peristiwa (event) adalah satu fakta yang sudah terjadi, dengan ID unik, waktu, lokasi, dan isi. Pengirim menyimpannya di `event_outbox` dalam transaksi yang sama dengan datanya; penerima mencatatnya di `event_inbox` dan menolak duplikat. Penerima yang sedang mati tidak menghentikan pengirim.
 
@@ -259,6 +269,8 @@ Stok akhir shift tercatat otomatis, lalu diperiksa dengan hitung fisik sampel da
 - Stok minus saat offline ditandai untuk dicek supervisor di tutup shift.
 
 ## Flow gudang: permintaan WR, PO, produksi
+
+> **Diselaraskan dengan V2:** Gudang Besar hanya melakukan breakdown; produksi bahan setengah jadi dikerjakan di outlet (K5, K6; V2 bagian 5.2, 5.6). Tanpa reservasi stok; sisa permintaan jadi permintaan baru (K9, menunggu kepala gudang).
 
 ```mermaid
 flowchart LR
@@ -414,6 +426,8 @@ Tabel data induk berikut dimiliki Backoffice pusat; tabel products, product\_uni
 
 ## Aturan bisnis & rumus
 
+> **Diselaraskan dengan V2:** blokir menu hanya peringatan saat stok 0, blokir keras untuk bahan kritis, tanpa pengurangan ganda item yang sudah dikirim (K8; V2 5.2); bahan setengah jadi memakai harga standar per periode (V2 5.2); HPP dinilai dengan harga standar efektif saat kejadian (V2 5.3). Isi dan rumus rinci menyusul.
+
 Semua qty disimpan dalam unit terkecil (gram, ml, pcs) dan semua biaya per unit terkecil; unit lain hanya tampilan.
 
 **Konversi unit**
@@ -483,6 +497,8 @@ Selisih kas = kas yang dihitung kasir − kas seharusnya. Selisih berapa pun dip
 
 ## Role & hak akses
 
+> **Diselaraskan dengan V2:** tanpa SSO dan tabel bersama; pengguna, peran, dan audit per produk (K29; V2 5.5). Peran dilengkapi di V2 menurut T18 (staf outlet, terima barang vendor, hitung sampel, PO outlet); tabel peran di bagian ini belum diubah.
+
 Hak akses berbasis permission per aksi, dikelompokkan menjadi role, dan dibatasi per lokasi (kasir Sudirman tidak bisa melihat outlet lain). Tabel ini role bawaan; owner bisa membuat role baru.
 
 | Aksi | Kasir | Supervisor Outlet | Staf Gudang | Kepala Gudang | Admin / Purchasing | Owner |
@@ -511,6 +527,8 @@ Tabel role di atas berlaku untuk POS dan Warehouse. Produk Akuntansi punya role 
 
 ## Offline & sinkronisasi
 
+> **Diselaraskan dengan V2:** satu tablet = satu laci, tablet cadangan, tutup paksa shift, retensi dokumen terkirim 7 hari, jam dan versi tidak menahan jualan (V2 5.1). Pesanan QR butuh tanda terima dari tablet (V2 5.2).
+
 POS menulis semua transaksi ke database lokal di perangkat lebih dulu, lalu mengirimnya ke server di latar belakang; kasir tidak pernah menunggu internet.
 
 | Hal | Cara |
@@ -530,6 +548,8 @@ POS menulis semua transaksi ke database lokal di perangkat lebih dulu, lalu meng
 Indikator di layar kasir: Online, Offline, dan jumlah transaksi yang belum terkirim.
 
 ## Stack teknis & struktur proyek
+
+> **Diselaraskan dengan V2:** Redis/BullMQ diganti tabel pekerjaan di PostgreSQL; `products/backoffice` dihapus; paket `events` menjadi `kontrak-dokumen`; satu repositori dengan tiga alur rilis, dua VPS, replika log-shipping (V2 bagian 2). ORM dipilih di Langkah 0.
 
 Ditetapkan: satu bahasa (TypeScript) di semua aplikasi supaya tim kecil bisa berpindah antar-bagian.
 
@@ -576,6 +596,8 @@ Non-fungsional yang ditetapkan dari awal: backup database harian + point-in-time
 
 ## Roadmap fase
 
+> **Diselaraskan dengan V2:** urutan bangun yang berlaku ada di V2 bagian 8 (replay sebelum pilot; akuntansi paralel dengan stok; QR meja + QRIS di pilot, integrasi delivery sebelum outlet ke-2; layar dapur setelah pilot, menunggu keputusan). Sandbox lebih dulu (`docs/SANDBOX.md`).
+
 | Fase | Isi | Modul | Gate |
 | --- | --- | --- | --- |
 | 1. Kontrak peristiwa dan Backoffice pusat | login SSO, kontrak peristiwa, Backoffice pusat (data induk, harga standar), impor data Runchise | Semua | Data induk Runchise diimpor dan dicek; kontrak peristiwa dibekukan; izin API delivery diajukan |
@@ -590,6 +612,8 @@ Non-fungsional yang ditetapkan dari awal: backup database harian + point-in-time
 Durasi belum ditetapkan. Target klien 2–4 bulan belum cocok dengan lingkup (akuntansi lengkap, FEFO, integrasi delivery sejak awal); lihat Keputusan terbuka. Pendaftaran API GoFood/GrabFood/ShopeeFood sebaiknya dimulai sejak Fase 1 karena persetujuan partner butuh waktu; tahap awal memakai input manual oleh kasir. Urutan bangun: kontrak peristiwa dan Backoffice pusat lebih dulu, lalu modul lain paralel dengan data tiruan. Peluncuran bertahap per outlet: satu outlet percontohan paralel dengan Runchise, Gudang Utama pindah lebih dulu atau bersamaan, dan Akuntansi mengimpor jurnal ringkasan Runchise untuk outlet yang belum pindah.
 
 ## Keputusan klien
+
+> **Diselaraskan dengan V2:** "Migrasi: semua riwayat penjualan" tidak berlaku: ekspor Runchise tidak tersedia, riwayat tidak dimigrasi, Runchise menjadi arsip baca-saja (K30, menunggu konfirmasi Richard). Skala: 9 outlet tanpa tambahan (K1).
 
 Ringkasan jawaban dari daftar pertanyaan klien. Jawaban yang masih bertentangan ada di Keputusan terbuka.
 
@@ -679,6 +703,8 @@ Dari 35 kelompok fitur Runchise yang terdata di [Inventaris Fitur Runchise](http
 - Runchise punya laporan Produk Tidak Tersedia (kapan habis, kapan tersedia lagi, durasi, alasan). Laporan serupa perlu ada untuk aturan blokir menu saat stok habis.
 
 ## Keputusan terbuka
+
+> **Diselaraskan dengan V2:** butir di bawah dijawab di `docs/DECISIONS.md` (K1-K30). Yang masih menunggu konfirmasi ada di V2 bagian 10.
 
 Butir di bawah ini perlu dijawab sebelum Fase 1 dimulai; jawabannya mengubah skema database atau alur.
 

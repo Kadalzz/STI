@@ -1,0 +1,85 @@
+/*
+ * Token desain Gudang Besar (Figma "Warehouse", berkas aOgMyaSxz39tnaAoVY0kBh).
+ * Mode terang = nilai Figma; mode gelap diturunkan agar kontras tetap AA.
+ * Font Inter tidak dibundel (tidak ada berkas lisensi di repo): Inter bila terpasang, lalu sistem.
+ */
+:root {
+  --teks-utama: #111827;
+  --teks-kedua: #4b5563;
+  --teks-ketiga: #6b7280;
+  --teks-brand: #c2410c;
+  --teks-bahaya: #b91c1c;
+  --teks-peringatan: #b45309;
+  --teks-sukses: #15803d;
+  --teks-info: #1d4ed8;
+  --teks-balik: #ffffff;
+
+  --latar-halaman: #f9fafb;
+  --latar-permukaan: #ffffff;
+  --latar-redup: #f3f4f6;
+  --latar-brand: #fff4ed;
+  --latar-bahaya: #fef2f2;
+  --latar-peringatan: #fffbeb;
+  --latar-sukses: #f0fdf4;
+  --latar-info: #eff6ff;
+
+  --aksi-utama: #ea580c;
+  --aksi-utama-tekan: #c2410c;
+  --aksi-gelap: #111827;
+  --aksi-bahaya: #b91c1c;
+  --garis: #e5e7eb;
+  --garis-kuat: #d1d5db;
+  --fokus: #ea580c;
+
+  --s-2xs: 4px;
+  --s-xs: 8px;
+  --s-sm: 12px;
+  --s-md: 16px;
+  --s-lg: 20px;
+  --s-xl: 24px;
+  --s-2xl: 32px;
+
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-full: 999px;
+
+  --huruf: "Inter", "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --huruf-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --bayang: 0 1px 2px rgb(17 24 39 / 0.04);
+  --bayang-dialog: 0 20px 40px rgb(17 24 39 / 0.18);
+  --lebar-samping: 240px;
+  --tinggi-sentuh: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --teks-utama: #f3f4f6;
+    --teks-kedua: #d1d5db;
+    --teks-ketiga: #9ca3af;
+    --teks-brand: #fb923c;
+    --teks-bahaya: #f87171;
+    --teks-peringatan: #fbbf24;
+    --teks-sukses: #4ade80;
+    --teks-info: #93c5fd;
+    --teks-balik: #ffffff;
+
+    --latar-halaman: #0b0f17;
+    --latar-permukaan: #111827;
+    --latar-redup: #1f2937;
+    --latar-brand: #3a1d0b;
+    --latar-bahaya: #3b1212;
+    --latar-peringatan: #3a2a08;
+    --latar-sukses: #0d2e1a;
+    --latar-info: #102341;
+
+    --aksi-utama: #ea580c;
+    --aksi-utama-tekan: #f97316;
+    --aksi-gelap: #f3f4f6;
+    --garis: #2b3442;
+    --garis-kuat: #3d4757;
+    --fokus: #fb923c;
+    --bayang: none;
+    --bayang-dialog: 0 20px 40px rgb(0 0 0 / 0.5);
+  }
+}

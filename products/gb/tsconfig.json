@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts",
+    "../../db/seed/gb/**/*.ts",
+    "sandbox",
+    "test-pg/sandbox.test.ts"
+  ],
+  "compilerOptions": {
+    "allowJs": true
+  }
+}

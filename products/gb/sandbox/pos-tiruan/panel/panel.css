@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light dark;
+  --latar: #f6f7f9;
+  --kartu: #ffffff;
+  --teks: #1d2330;
+  --redup: #5b6577;
+  --garis: #d5dae3;
+  --aksen: #1f5fbf;
+  --bahaya: #b3261e;
+  --baik: #1b7a43;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --latar: #14171c; --kartu: #1c2027; --teks: #e6e9ef; --redup: #9aa3b4; --garis: #343b48; --aksen: #6ea2f0; --bahaya: #f2877f; --baik: #6fd19a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--latar); color: var(--teks); font: 14px/1.45 system-ui, sans-serif; }
+header, main { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.catatan { color: var(--redup); margin: 0 0 12px; }
+.kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.baris { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 6px 0; }
+label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--redup); }
+label.kecil { flex-direction: row; align-items: center; gap: 6px; }
+input, select, button { font: inherit; padding: 5px 8px; border: 1px solid var(--garis); border-radius: 6px; background: var(--kartu); color: var(--teks); }
+button { cursor: pointer; background: var(--aksen); color: #fff; border-color: transparent; }
+button.sekunder { background: transparent; color: var(--aksen); border-color: var(--aksen); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+th { color: var(--redup); font-weight: 600; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.pesan { min-height: 1.4em; margin: 6px 0 0; }
+.pesan.galat { color: var(--bahaya); }
+.ok { color: var(--baik); }
+.gagal { color: var(--bahaya); }
+.lencana { display: inline-block; padding: 0 6px; border-radius: 10px; border: 1px solid var(--garis); font-size: 12px; margin-right: 4px; }
+#butir .baris { align-items: end; }
+@media (max-width: 640px) { body { padding: 8px; } .baris { flex-direction: column; align-items: stretch; } }
